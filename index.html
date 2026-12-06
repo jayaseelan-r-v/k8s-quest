@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Quest</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--tx:#23201b;--mu:#6b645a;--ac:#c2410c;--ac2:#fde4d3;--bd:#e6dfd3;--ok:#15803d;--cd:#f3efe7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181614;--card:#221f1b;--tx:#efe9df;--mu:#a39a8b;--ac:#fb923c;--ac2:#3a2414;--bd:#38332c;--ok:#4ade80;--cd:#2a2621;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#181614;--card:#221f1b;--tx:#efe9df;--mu:#a39a8b;--ac:#fb923c;--ac2:#3a2414;--bd:#38332c;--ok:#4ade80;--cd:#2a2621;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:820px;margin:0 auto;padding:16px}
+h1{margin:.2em 0;font-size:1.7rem}h2{margin:1.4em 0 .2em}
+.mu{color:var(--mu);font-size:.9rem}
+.bar{height:12px;background:var(--cd);border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .4s}
+nav{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:8px}
+button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin:8px 0;padding:2px 14px}
+details.done{border-left:5px solid var(--ok)}
+summary{cursor:pointer;padding:10px 0;font-weight:bold}
+pre{background:var(--cd);padding:10px;border-radius:8px;overflow-x:auto;font-size:.82rem;white-space:pre-wrap}
+textarea{width:100%;min-height:70px;box-sizing:border-box;font:inherit;font-size:.92rem;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.tag{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:6px;padding:1px 8px;font-size:.78rem;margin-right:6px}
+.q{margin:12px 0}.hint{display:none;color:var(--mu);font-style:italic}
+.cloud{background:var(--ac2);border-radius:8px;padding:8px 12px;font-size:.9rem;margin:8px 0}
+.wk{width:100%;border-collapse:collapse;font-size:.9rem}.wk td,.wk th{border:1px solid var(--bd);padding:5px 8px;text-align:left}
+.hide{display:none}
+  .status{font: .82rem system-ui,sans-serif;display:inline-block;margin-left:8px;color:var(--mu)}
+  .status.practiced,.status.revisited,.status.independently-explained{color:var(--ok);font-weight:bold}
+  .notice{padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--cd)}
+</style></head><body><main>
+<h1>🍜 Kubernetes Quest</h1>
+<div class="mu">Learn K8s through food, music, games &amp; travel. 16 missions, 4 levels. Progress is read from progress.json on GitHub Pages. Practice answers are temporary until copied.</div>
+<p><b id="lv"></b> · <span id="xp"></span></p>
+<div class="bar"><i id="pb"></i></div>
+  <p id="sync" class="mu" role="status" aria-live="polite">Loading progress.json…</p>
+<nav><button data-t="quest" class="on">Missions</button><button data-t="time">Timeline</button><button data-t="ref">Cheat sheet</button><button data-t="mentor">Mentor pack</button></nav>
+<section id="quest"></section>
+<section id="time" class="hide"></section>
+<section id="ref" class="hide"></section>
+<section id="mentor" class="hide"></section>
+</main>
+<script>
+const L=[
+{n:'Level 1 · Beginner — Open the Kitchen',w:'Weeks 1–3'},
+{n:'Level 2 · Intermediate — Run the Restaurant Chain',w:'Weeks 4–7'},
+{n:'Level 3 · Advanced — Festival Scale',w:'Weeks 8–11'},
+{n:'Level 4 · Pro — World Tour',w:'Weeks 12–16'}];
+const T=[
+{l:0,t:'Build your cluster',th:'🏢 A cluster is a restaurant building: the manager’s office (control plane) plus kitchens (worker nodes).',
+do:'# WSL + Podman Desktop running\nKIND_EXPERIMENTAL_PROVIDER=podman kind create cluster --name quest\nkubectl get nodes -o wide\nkubectl get pods -n kube-system\nkubectl describe node quest-control-plane',
+h:'Map each kube-system pod to a role: front door, memory, scheduler, supervisor.',
+q:['Name the control plane components and one job each.','kubectl get nodes hangs. What are your first 3 checks?','Interview: what happens if etcd is lost, and how is that handled in prod?'],
+r:'apiserver=only front door; etcd=cluster memory; scheduler=picks node; controller-manager=reconcile loop (desired vs actual); kubelet=runs pods on node; kube-proxy=service networking.',
+c:'EKS/AKS/GKE hide apiserver, etcd and scheduler: the cloud runs and upgrades them. You only manage worker nodes. Same kubectl everywhere.'},
+{l:0,t:'Pods: cook one dish',th:'🍳 A pod is one dish on one plate: a container plus its sidecar ingredients sharing a table.',
+do:'kubectl run dish --image=nginx\nkubectl get pod dish -o yaml\nkubectl logs dish\nkubectl exec -it dish -- sh\nkubectl delete pod dish   # it stays gone!',
+h:'Why did nobody recreate your pod after deleting it?',
+q:['Pod vs container?','A pod is stuck in Pending. Walk me through debugging.','Interview: why are pods called ephemeral and what does that change in app design?'],
+r:'Pod = smallest unit; shares IP/volumes; not self-healing alone. Debug order: get → describe (Events) → logs → exec.',
+c:'Identical across clouds. Differences start at image registry: ECR (EKS), ACR (AKS), Artifact Registry (GKE).'},
+{l:0,t:'Deployments: hire a chef team',th:'👩‍🍳 Deployment = “always keep 3 chefs on shift”. ReplicaSets replace sick chefs.',
+do:'kubectl create deployment chefs --image=nginx:1.25 --replicas=3\nkubectl delete pod <one-pod>   # watch it return\nkubectl set image deploy/chefs nginx=nginx:1.27\nkubectl rollout status deploy/chefs\nkubectl rollout undo deploy/chefs',
+h:'Watch with kubectl get pods -w in a second terminal.',
+q:['Deployment vs ReplicaSet vs Pod?','New version rolled out and 500s spike. What do you do in the first 2 minutes?','Interview: explain maxSurge and maxUnavailable.'],
+r:'Deployment manages ReplicaSets; rolling update default; rollout undo = fast rollback; declarative = desired state.',
+c:'Same API. Cloud differs in node upgrade behavior (managed node groups / node pools / auto-upgrade channels).'},
+{l:0,t:'Services &amp; DNS: the waiter',th:'🧑‍🍳➡️🍽️ Pods come and go, but the waiter (Service) always knows who is on shift.',
+do:'kubectl expose deploy chefs --port=80\nkubectl get svc,endpoints\nkubectl run tmp --rm -it --image=busybox -- wget -qO- chefs\nkubectl port-forward svc/chefs 8080:80',
+h:'The Service finds pods using labels, not names.',
+q:['ClusterIP vs NodePort vs LoadBalancer?','Service has no endpoints. Why?','Interview: how does a pod resolve another service by name?'],
+r:'Service = stable IP + DNS (svc.ns.svc.cluster.local); selects pods by label; no endpoints = label/selector mismatch or pods not Ready.',
+c:'type=LoadBalancer creates a real cloud LB: AWS ELB/NLB, Azure LB, Google LB (costs money). Locally it stays pending.'},
+{l:1,t:'ConfigMaps &amp; Secrets',th:'📖 ConfigMap = recipe card anyone can read. Secret = the safe for the secret sauce.',
+do:'kubectl create configmap menu --from-literal=SPICE=hot\nkubectl create secret generic safe --from-literal=PASS=abc\n# mount one as env, one as a file in a Deployment\nkubectl get secret safe -o yaml   # decode with base64 -d',
+h:'Base64 is encoding, not encryption.',
+q:['Env var vs mounted file: when each?','Changed a ConfigMap but the app shows old value. Why?','Interview: how do you really secure secrets in prod?'],
+r:'Secrets are base64 only. Prod: encryption at rest, RBAC, external secrets (Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager). Env vars do not refresh; mounted files eventually do.',
+c:'Each cloud has its own secret manager + CSI driver / External Secrets Operator. Pattern is common, integrations differ.'},
+{l:1,t:'Storage: the pantry',th:'🥫 A PVC is a pantry shelf request; the PV is the actual shelf. Pods may die, the pantry stays.',
+do:'# Postgres Deployment/StatefulSet with a PVC\nkubectl get sc,pv,pvc\n# write data, delete the pod, confirm data survives',
+h:'kind uses local-path storage class; cloud uses disks.',
+q:['PV vs PVC vs StorageClass?','Pod stuck ContainerCreating with volume error. What next?','Interview: Deployment vs StatefulSet for a database?'],
+r:'StorageClass provisions PV dynamically; RWO = one node; StatefulSet = stable identity + per-pod volumes; backups are still YOUR job.',
+c:'EBS (EKS; zone-bound), Azure Disk/Files (AKS), Persistent Disk (GKE). Volumes are zonal: a classic scheduling trap.'},
+{l:1,t:'Ingress: the venue gate',th:'🎫 One gate, many stages: route /rock, /jazz, /edm to different Services.',
+do:'# install ingress-nginx on kind (use kind ingress docs)\n# 2 Deployments + 2 Services\n# Ingress with path rules\ncurl -H "Host: music.local" localhost/jazz',
+h:'Ingress is only rules; a controller does the work.',
+q:['Ingress vs Service LoadBalancer?','/jazz returns 404 but the Service works. Debug it.','Interview: what is Gateway API and why is it replacing Ingress?'],
+r:'Ingress = rules; Ingress controller = implementation. Gateway API = newer, role-based successor. Ingress-nginx is being retired, so prefer Gateway API for new work.',
+c:'AWS Load Balancer Controller (ALB), Azure App Gateway/AGIC or approuting, GKE built-in Gateway. Same YAML idea, different annotations.'},
+{l:1,t:'Probes, requests &amp; limits',th:'🌡️ Readiness = “is the chef ready to take orders?”. Limits = “only so much counter space”.',
+do:'# add readiness+liveness probes and resources\n# set memory limit tiny, stress it → OOMKilled\nkubectl describe pod | grep -A5 "Last State"',
+h:'Requests drive scheduling; limits drive killing.',
+q:['Liveness vs readiness vs startup probe?','Pods restart every few minutes. List causes.','Interview: why can CPU limits hurt performance?'],
+r:'Requests=scheduler guarantee; memory limit exceeded=OOMKilled; CPU limit=throttling; bad liveness probe can cause restart storms.',
+c:'Cost and node sizing matter in cloud: over-requesting = paying for idle nodes.'},
+{l:2,t:'Security: RBAC &amp; NetworkPolicy',th:'🎟️ Wristbands: backstage vs general admission. RBAC = who can do what; NetworkPolicy = who can talk to whom.',
+do:'kubectl create ns backstage\nkubectl create sa roadie -n backstage\n# Role + RoleBinding (read pods only)\nkubectl auth can-i delete pods --as=system:serviceaccount:backstage:roadie -n backstage\n# default-deny NetworkPolicy then allow one path',
+h:'kind’s default CNI may not enforce NetworkPolicy; install Calico or Cilium.',
+q:['Role vs ClusterRole?','A pod gets “forbidden” calling the API. Debug.','Interview: how do you do least privilege + multi-tenancy?'],
+r:'RBAC = verbs on resources; auth can-i to test; NetworkPolicy is default-allow until a policy selects the pod; add Pod Security Standards.',
+c:'Identity mapping is the big difference: EKS IAM/Pod Identity, AKS Entra Workload Identity, GKE Workload Identity.'},
+{l:2,t:'Helm &amp; Kustomize',th:'🧳 Helm = packing list template for trips; Kustomize = same suitcase with per-trip overlays.',
+do:'helm repo add bitnami https://charts.bitnami.com/bitnami\nhelm install demo bitnami/nginx -f values.yaml\nhelm upgrade / rollback\n# kustomize base + dev/prod overlays',
+h:'Run helm template to see the final YAML.',
+q:['Helm vs Kustomize: when each?','helm upgrade failed halfway. Recover.','Interview: how do you manage dev/stage/prod config?'],
+r:'Helm = packaging + templating + releases; Kustomize = patch overlays; always review rendered YAML.',
+c:'Cloud-agnostic. Managed add-ons (EKS add-ons, AKS extensions, GKE) can install common tools for you.'},
+{l:2,t:'Scaling &amp; scheduling',th:'🎪 Festival crowd surges: add food stalls (HPA), more land (cluster autoscaler), and VIP zones (taints).',
+do:'# metrics-server, then HPA on CPU\nkubectl autoscale deploy chefs --cpu=50% --min=2 --max=6\n# load test with a busybox loop\n# taints/tolerations, nodeAffinity, PodDisruptionBudget',
+h:'HPA scales pods; node autoscaling scales machines.',
+q:['HPA vs VPA vs Cluster Autoscaler?','HPA shows <unknown> CPU. Why?','Interview: how do you keep availability during node upgrades?'],
+r:'HPA needs requests + metrics-server; PDB limits voluntary disruption; taints repel, tolerations allow, affinity attracts.',
+c:'Karpenter (EKS), AKS node autoscaler/NAP, GKE Autopilot/node auto-provisioning. This is where clouds differ most.'},
+{l:2,t:'Troubleshooting drills',th:'🚒 Fire drills: break it on purpose, then fix it fast.',
+do:'# Break and fix each:\n# 1 ImagePullBackOff (bad tag)\n# 2 CrashLoopBackOff (bad command)\n# 3 Pending (huge requests)\n# 4 Service no endpoints (wrong label)\n# 5 OOMKilled\nkubectl get events --sort-by=.lastTimestamp',
+h:'Always: describe → events → logs --previous.',
+q:['Your triage flow for “site is down” on K8s?','Node NotReady. What now?','Interview: walk through a real incident you can reproduce.'],
+r:'Pending=scheduling; ImagePullBackOff=registry/tag/auth; CrashLoop=app/config; OOMKilled=memory limit; NotReady=kubelet/network/disk pressure.',
+c:'Cloud adds layers: IAM, security groups/NSGs/firewall rules, quotas, zone capacity. Check those too.'},
+{l:3,t:'Observability',th:'🎛️ A mixing console: metrics (levels), logs (recordings), traces (track path).',
+do:'helm install kps prometheus-community/kube-prometheus-stack\nkubectl port-forward svc/kps-grafana 3000:80\n# build a dashboard + 1 alert',
+h:'Start from the 4 golden signals.',
+q:['Metrics vs logs vs traces?','Latency doubled at 2 AM. Where do you look?','Interview: what SLOs would you set and alert on?'],
+r:'Prometheus pull model; alert on symptoms (SLO burn) not causes; OpenTelemetry is the standard for traces.',
+c:'CloudWatch Container Insights, Azure Monitor, Google Cloud Operations/Managed Prometheus. Cost grows with log volume.'},
+{l:3,t:'GitOps &amp; CI/CD',th:'🎼 Git is the sheet music; Argo CD is the conductor keeping the orchestra in tune.',
+do:'# create GitHub repo k8s-quest\n# GitHub Actions: build image, push, update manifest\n# install Argo CD, point at repo, sync, then drift a resource by hand',
+h:'Git is the source of truth; manual changes get reverted.',
+q:['Push vs pull deployment?','Argo shows OutOfSync. Why and what to do?','Interview: design promotion dev→prod.'],
+r:'GitOps = declarative + versioned + auto-reconciled; rollback = git revert.',
+c:'Works identically on all; auth to clusters and registries differs.'},
+{l:3,t:'EKS vs AKS vs GKE (hands-on)',th:'✈️ Same destination, three airlines: different lounges, same plane.',
+do:'# Set a budget alert FIRST. Pick one cloud free credit.\n# Create a small cluster (eksctl / az aks / gcloud container)\n# Deploy your chefs app + LB, then DELETE the cluster\n# Fill in a comparison table: networking, identity, upgrades, autoscaling, cost',
+h:'Control plane fee, node cost, load balancers and NAT are the surprise bills.',
+q:['Three things common to all, three that differ?','Small startup vs enterprise: what changes?','Interview: which would you choose and why?'],
+r:'Common: API, kubectl, YAML. Differs: identity, networking (VPC CNI/Azure CNI/GKE), autoscaling, upgrades, cost, defaults. GKE Autopilot is most hands-off.',
+c:'Enterprise adds multi-account/subscription, private clusters, policy (OPA/Kyverno), landing zones, cost allocation.'},
+{l:3,t:'Capstone: production design',th:'🌍 Plan a world tour with budget, backups, and what happens when the bus breaks.',
+do:'# Write a design doc: multi-env, networking, security, upgrades,\n# backup/DR, observability, cost, on-call runbook\n# Present it back to me for a mock architecture interview',
+h:'Cover failure first, features second.',
+q:['Defend your architecture.','A region outage hits. What happens?','Interview: upgrading 1.N→1.N+1 with zero downtime?'],
+r:'Prod checklist: HA, autoscaling, probes, limits, RBAC, network policy, secrets, backups, GitOps, monitoring, upgrade plan, cost controls.',
+c:'Plan upgrades: K8s releases ~3 times a year and old versions leave support fast, so budget for it.'}];
+// progress.json is the only source of mission status. Answers are temporary in-memory scratch notes.
+const S={missions:[],ans:{}};
+const statusLabels={planned:'Planned','in-progress':'In progress',practiced:'Practiced','independently-explained':'Independently explained',revisited:'Revisited'};
+const activeStatuses=new Set(['practiced','independently-explained','revisited']);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const plain=s=>s.replace(/&amp;/g,'&');
+const getStatus=i=>S.missions[i]?.status||'planned';
+const isPracticed=i=>activeStatuses.has(getStatus(i));
+function stats(){
+  const d=S.missions.filter(m=>activeStatuses.has(m.status)).length;
+  document.getElementById('lv').textContent='Learning progress';
+  document.getElementById('xp').textContent=d+' / '+T.length+' missions practiced or beyond';
+  document.getElementById('pb').style.width=(d/T.length*100)+'%';
+}
+function quest(){let h='<p class="notice">Mission status comes from <code>progress.json</code> (read-only). Answer fields are temporary practice space: copy answers before refreshing. The mission explanations are original study prompts, not independently verified reference notes.</p>';
+  L.forEach((lv,li)=>{h+='<h2>'+lv.n+'</h2><div class="mu">'+lv.w+'</div>';
+  T.forEach((t,i)=>{if(t.l!==li)return;
+    const status=getStatus(i), label=statusLabels[status]||status;
+    h+='<details class="'+(isPracticed(i)?'done':'')+'" id="d'+i+'"><summary>Mission '+(i+1)+': '+t.t+' <span class="status '+status+'">'+esc(label)+'</span></summary>'+ 
+    '<p>'+t.th+'</p><pre>'+esc(t.do)+'</pre><div class="cloud">☁️ <b>EKS / AKS / GKE:</b> '+t.c+'</div>';
+    t.q.forEach((q,j)=>{const k=i+'.'+j;h+='<div class="q"><span class="tag">'+['General','Scenario','Interview'][j]+'</span>'+q+'<textarea data-k="'+k+'" placeholder="Temporary practice answer: copy before leaving.">'+esc(S.ans[k]||'')+'</textarea></div>'});
+    h+='<button data-hint="'+i+'">💡 Hint</button><p class="hint" id="h'+i+'">'+t.h+'</p></details>';
+  })});
+  document.getElementById('quest').innerHTML=h;stats();
+}
+async function loadProgress(){
+ const indicator=document.getElementById('sync');
+ try{
+  const response=await fetch('./progress.json',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.missions)||data.missions.length!==T.length)throw new Error('Expected '+T.length+' missions');
+  const ids=new Set();
+  for(const m of data.missions){
+   if(!Number.isInteger(m.id)||m.id<1||m.id>T.length||ids.has(m.id)||!statusLabels[m.status])throw new Error('Invalid mission id or status');
+   ids.add(m.id);
+  }
+  S.missions=data.missions.slice().sort((a,b)=>a.id-b.id);
+  indicator.textContent='Progress loaded from progress.json. To change a status, edit and commit that file in GitHub.';
+ }catch(err){
+  S.missions=T.map((t,i)=>({id:i+1,status:'planned'}));
+  indicator.textContent='Could not load progress.json ('+err.message+'). Showing planned placeholders, not your saved progress. Open through GitHub Pages or a local web server, and check the JSON file.';
+  indicator.style.color='var(--ac)';
+ }
+ quest();
+}
+function time(){document.getElementById('time').innerHTML='<p>Assumes ~1 hour on weekdays plus a longer weekend session. Finish a level only when you can answer its questions without looking.</p><table class="wk"><tr><th>When</th><th>Focus</th><th>You can…</th></tr><tr><td>Wk 1–3</td><td>Missions 1–4</td><td>Explain the architecture, run and expose an app</td></tr><tr><td>Wk 4–7</td><td>Missions 5–8</td><td>Run a stateful, configurable, routed app</td></tr><tr><td>Wk 8–11</td><td>Missions 9–12</td><td>Secure, package, scale and debug it (interview-ready core)</td></tr><tr><td>Wk 12–16</td><td>Missions 13–16</td><td>Operate it GitOps-style, compare EKS/AKS/GKE, design for prod</td></tr></table><h2>What changed over the years</h2><p><b>Got easier:</b> managed control planes, add-ons, GitOps tooling, Gateway API, autoscaling like Karpenter and Autopilot.<br><b>Never got easy:</b> networking, security and identity, stateful workloads, upgrades and cost control. Spend extra time there.</p>'}
+function refDoc(){let m='# Kubernetes Quick Reference\n\n';T.forEach((t,i)=>{if(!isPracticed(i))return;m+='## Mission '+(i+1)+': '+plain(t.t)+'\n'+t.r+'\n\nCloud notes: '+t.c+'\n\nMy answers:\n';t.q.forEach((q,j)=>{const a=S.ans[i+'.'+j];if(a)m+='- Q: '+q+'\n  A: '+a+'\n'});m+='\n'});return m}
+function ref(){const d=refDoc();document.getElementById('ref').innerHTML='<p>Auto-built from completed missions. Copy it into your GitHub repo as <code>CHEATSHEET.md</code>.</p><textarea style="min-height:320px" readonly>'+esc(S.missions.some(m=>activeStatuses.has(m.status))?d:'Complete a mission to start your sheet.')+'</textarea>'}
+function mentor(){let m='Act as my Kubernetes mentor. Review my answers below. For each: score 0-5, say what is right, what is wrong or missing, and the correction. Then summarize my gaps, my learning and communication style, and what to revisit. Ask follow-up scenario questions.\n\n';
+T.forEach((t,i)=>t.q.forEach((q,j)=>{const a=S.ans[i+'.'+j];if(a&&a.trim())m+='Mission '+(i+1)+' ('+plain(t.t)+') - '+q+'\nMy answer: '+a+'\n\n'}));
+document.getElementById('mentor').innerHTML='<p>Copy this practice text before leaving the page. It is not saved to progress.json. Ask your mentor to review the answers and preserve only verified learning in mission notes.</p><textarea style="min-height:320px" readonly>'+esc(m)+'</textarea>'}
+document.addEventListener('click',e=>{const b=e.target;
+if(b.dataset.t){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));['quest','time','ref','mentor'].forEach(s=>document.getElementById(s).classList.toggle('hide',s!=b.dataset.t));if(b.dataset.t=='ref')ref();if(b.dataset.t=='mentor')mentor()}
+if(b.dataset.hint!==undefined){const h=document.getElementById('h'+b.dataset.hint);h.style.display=h.style.display=='block'?'none':'block'}
+});
+document.addEventListener('input',e=>{if(e.target.dataset.k){S.ans[e.target.dataset.k]=e.target.value}});
+time();loadProgress();
+</script></body></html>

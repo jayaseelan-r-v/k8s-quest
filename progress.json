@@ -1,0 +1,86 @@
+{
+  "project": "Kubernetes Quest",
+  "totalMissions": 16,
+  "missions": [
+    {
+      "id": 1,
+      "title": "Cluster Architecture",
+      "status": "practiced"
+    },
+    {
+      "id": 2,
+      "title": "Pods",
+      "status": "practiced"
+    },
+    {
+      "id": 3,
+      "title": "Deployments",
+      "status": "planned"
+    },
+    {
+      "id": 4,
+      "title": "Services",
+      "status": "planned"
+    },
+    {
+      "id": 5,
+      "title": "ConfigMaps and Secrets",
+      "status": "planned"
+    },
+    {
+      "id": 6,
+      "title": "Storage",
+      "status": "planned"
+    },
+    {
+      "id": 7,
+      "title": "Ingress and Gateway API",
+      "status": "planned"
+    },
+    {
+      "id": 8,
+      "title": "Probes and Resources",
+      "status": "planned"
+    },
+    {
+      "id": 9,
+      "title": "RBAC and NetworkPolicy",
+      "status": "planned"
+    },
+    {
+      "id": 10,
+      "title": "Helm and Kustomize",
+      "status": "planned"
+    },
+    {
+      "id": 11,
+      "title": "Scaling and Scheduling",
+      "status": "planned"
+    },
+    {
+      "id": 12,
+      "title": "Troubleshooting",
+      "status": "planned"
+    },
+    {
+      "id": 13,
+      "title": "Observability",
+      "status": "planned"
+    },
+    {
+      "id": 14,
+      "title": "GitOps and CI/CD",
+      "status": "planned"
+    },
+    {
+      "id": 15,
+      "title": "Managed Kubernetes",
+      "status": "planned"
+    },
+    {
+      "id": 16,
+      "title": "Production Design",
+      "status": "planned"
+    }
+  ]
+}

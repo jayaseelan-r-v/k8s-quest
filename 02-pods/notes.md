@@ -2,33 +2,23 @@ Learning and Understanding
 
 \---------------------------------------------------------------
 
-Situation:
-
-Intentionally requested more CPU than the node could provide.
+Situation: Intentionally requested more CPU than the node could provide.
 
 
 
-Task:
-
-Configure greedy.yaml with a CPU request of 100 (100 CPU cores).
+Task: Configure greedy.yaml with a CPU request of 100 (100 CPU cores).
 
 
 
-Action:
-
-Applied the manifest using kubectl apply -f greedy.yaml.
+Action: Applied the manifest using kubectl apply -f greedy.yaml.
 
 
 
-Result:
-
-The Pod remained in Pending because no suitable node had sufficient allocatable CPU.
+Result: The Pod remained in Pending because no suitable node had sufficient allocatable CPU.
 
 
 
-Root cause:
-
-The scheduler could not satisfy the Pod's CPU resource request.
+Root cause: The scheduler could not satisfy the Pod's CPU resource request.
 
 \-------------------------------------------------------------------
 
@@ -37,16 +27,11 @@ The scheduler could not satisfy the Pod's CPU resource request.
 How Kubernetes processes this:
 
 1. kubectl submits the Pod definition to the API server.
-
-2\. API server validates and stores the Pod object in etcd.
-
-3\. Scheduler identifies the unscheduled Pod.
-
-4\. Scheduler evaluates available nodes against the Pod's resource requests and scheduling constraints.
-
-5\. Scheduling fails because the requested CPU exceeds the available allocatable resources.
-
-6\. Pod remains Pending, with no node assigned.
+2. API server validates and stores the Pod object in etcd.
+3. Scheduler identifies the unscheduled Pod.
+4. Scheduler evaluates available nodes against the Pod's resource requests and scheduling constraints.
+5. Scheduling fails because the requested CPU exceeds the available allocatable resources.
+6. Pod remains Pending, with no node assigned.
 
 \------------------------------------------------------------------
 
@@ -54,9 +39,9 @@ How Kubernetes processes this:
 
 Useful Commands:
 
-kubectl get pods -o wide
+\# kubectl get pods -o wide
 
-kubectl describe pod greedy #greedy is <pod\_name>
+\# kubectl describe pod greedy #greedy is <pod\_name>
 
 \--------------------------------------------------------------------
 

@@ -1,20 +1,24 @@
-\# k8s-quest
+# k8s-quest
+My hands-on Kubernetes learning journey (Beginner to Pro).  
+Environment: Windows + WSL + Podman + kind (local cluster `quest`).
 
+## Learning Resources
 
+### Dashboard
+- [Kubernetes Quest Dashboard](https://jayaseelan-r-v.github.io/k8s-quest/)
 
-My hands-on Kubernetes learning journey (Beginner to Pro).
+### Progress
+[`progress.json`](progress.json) is the only source of truth for mission status; the dashboard reads it.
 
+### Missions
+- [Mission 1: Cluster Architecture](missions/01-cluster/notes.md)
 
+### References
+- [Kubernetes Architecture](reference/architecture.md)
+- [Commands Cheatsheet](reference/commands.md)
+- [Important Points](reference/important-points.md)
 
-Environment: Windows + Podman + kind (local cluster `quest`).
-
-
-
-\## Progress
-
-\- \[x] Mission 1: Build your cluster
-
-\- \[x] Mission 2: Pods
-
-\- \[ ] Mission 3: Deployments
+### Interview Preparation
+- [Interview Questions](interview/questions.md)
+- [Scenario Questions](interview/scenarios.md)
 

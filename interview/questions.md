@@ -1,14 +1,49 @@
 # Interview Q&A
 
-## Mission 1
-**Q1. What is a Kubernetes cluster?** A control plane and nodes. The control plane manages API state; nodes run Pods.
+**Pattern:** Question → Direct answer → Explanation.
 
-**Q2. Scheduler versus kubelet?** Scheduler selects a suitable node for an unscheduled Pod; kubelet ensures assigned containers run.
+## Mission 1: Cluster
 
-**Q3. Why is etcd important?** It stores Kubernetes API data. Availability and recoverable backups matter for self-managed control planes.
+### Q1. What is a Kubernetes cluster?
+**Answer:** A control plane and nodes.  
+**Explanation:** Control plane manages API state; nodes run Pods.
 
-**Q4. What is kind?** A local Kubernetes environment running node containers, useful for testing but not identical to production operations.
+### Q2. Scheduler versus kubelet?
+**Answer:** Scheduler selects a node; kubelet ensures assigned Pods run.  
+**Explanation:** Scheduling and execution are separate.
 
-**Q5. Does managed Kubernetes remove all responsibilities?** No. Workloads and other responsibilities remain with users depending on provider and node mode.
+### Q3. Why is etcd important?
+**Answer:** It stores Kubernetes API data.  
+**Explanation:** Self-managed clusters need availability and tested recovery.
 
-Practice each answer as definition → mechanism → example → caveat. See [Architecture](../reference/architecture.md).
+### Q4. What is kind?
+**Answer:** Kubernetes nodes running as local containers.  
+**Explanation:** Good for experiments, not identical to production operations.
+
+### Q5. Does managed Kubernetes remove all responsibilities?
+**Answer:** No.  
+**Explanation:** Workload and node responsibilities depend on provider and mode.
+
+## Mission 2: Pods
+
+### Q1. Pod versus container?
+**Answer:** A Pod is a scheduling unit containing one or more containers.  
+**Explanation:** Containers share Pod networking.
+
+### Q2. Why did greedy stay Pending?
+**Answer:** Its 100-core CPU request exceeded allocatable capacity of eligible nodes.  
+**Explanation:** Confirm scheduling failure using `kubectl describe pod greedy` Events.
+
+### Q3. CPU request versus limit?
+**Answer:** Requests affect scheduling; limits constrain usage.  
+**Explanation:** CPU limits may throttle; oversized requests prevent placement.
+
+### Q4. Bare versus managed Pod?
+**Answer:** A bare Pod has no recreating controller; ReplicaSet maintains managed replicas.  
+**Explanation:** ReplicaSet creates replacement Pod objects.
+
+### Q5. Pending versus ImagePullBackOff?
+**Answer:** Pending is a Pod phase; ImagePullBackOff is a container Waiting reason.  
+**Explanation:** Inspect assignment, container status and Events.
+
+**Sources:** [Components](https://kubernetes.io/docs/concepts/overview/components/), [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/).

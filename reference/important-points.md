@@ -11,3 +11,13 @@
 8. kind uses containers as nodes; local practice is not production experience.
 9. Managed Kubernetes responsibilities vary by provider and node mode.
 10. Diagnose local runtime and kubeconfig before rebuilding a cluster.
+
+## Mission 2
+
+1. `Pending` is a Pod phase; `ImagePullBackOff` is a container Waiting reason.
+2. `NODE <none>` indicates not yet bound; Events explain why.
+3. CPU requests influence scheduling; CPU limits can throttle usage.
+4. Pods are replaced, not moved; IPs should not be assumed stable.
+5. Bare Pods and ReplicaSet-managed Pods have different replacement behavior.
+
+**Sources:** [Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/), [Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).

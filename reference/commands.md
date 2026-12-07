@@ -20,4 +20,19 @@
 
 Replace placeholders with actual names. Check runtime → node containers → context/endpoint → cluster health. Do not recreate the cluster as the first response. A stale endpoint may require the documented `kind export kubeconfig --name quest` workflow. Never publish secrets or unredacted kubeconfig.
 
-Sources: [kubectl quick reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/), [kind quick start](https://kind.sigs.k8s.io/docs/user/quick-start/).
+**Source:** [kubectl quick reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/), [kind quick start](https://kind.sigs.k8s.io/docs/user/quick-start/).
+
+## Mission 2: Pods
+
+| Task | Command | Note |
+|---|---|---|
+| Check node assignment | `kubectl get pods -o wide` | Inspect NODE. |
+| Inspect scheduling Events | `kubectl describe pod greedy` | Read FailedScheduling reason. |
+| Apply CPU lab | `kubectl apply -f missions/02-pods/greedy.yaml` | Check context first. |
+| Cleanup | `kubectl delete pod greedy` | Only after evidence. |
+| Check ownership | `kubectl get pod POD -o jsonpath='{.metadata.ownerReferences}'` | Replace POD. |
+| Read logs | `kubectl logs POD` | Container must have started. |
+| Read previous logs | `kubectl logs POD --previous` | If previous instance exists. |
+| Enter container | `kubectl exec -it POD -- sh` | Container must be running. |
+
+**Source:** [kubectl reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/).

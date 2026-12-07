@@ -24,5 +24,5 @@ Environment: Windows + WSL + Podman + kind (local cluster `quest`).
 - [Scenario Questions](interview/scenarios.md)
 
 ### Visual Workflows
-
+- [Kubernetes Architecture](flows/cluster-architecture.png)
 - [Pod Replacement Flow](flows/pod-replacement.png)

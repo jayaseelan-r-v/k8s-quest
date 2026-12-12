@@ -13,6 +13,7 @@ Environment: Windows + WSL + Podman + kind (local cluster `quest`).
 ### Missions
 - [Mission 1: Cluster Architecture](missions/01-cluster/notes.md)
 - [Mission 2: Pods](missions/02-pods/notes.md)
+- [Mission 3: Deployments and Rollbacks](missions/03-deployments/notes.md)
 
 ### References
 - [Kubernetes Architecture](reference/architecture.md)

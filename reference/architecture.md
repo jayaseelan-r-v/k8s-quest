@@ -53,3 +53,29 @@ A deleted bare Pod is not recreated automatically. A Deployment's ReplicaSet rec
 `Pending` is a Pod phase; `ImagePullBackOff` is a container Waiting reason.
 
 **Source:** [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/).
+
+## Mission 3: Deployment reconciliation and rollouts
+
+### Concept
+A Deployment declares the desired replica count, Pod template and update strategy. Its controller manages ReplicaSets; the ReplicaSet controller creates or deletes Pods.
+
+### Components
+- **Deployment:** desired state, rollout and revision management.
+- **ReplicaSet:** maintains Pods matching one template.
+- **Pod:** runs containers on a node.
+
+### How it works
+1. Changing `.spec.replicas` scales the existing ReplicaSet without a new revision.
+2. Changing `.spec.template` triggers a rollout and a new or matching ReplicaSet revision.
+3. Deployment controller scales ReplicaSets subject to `maxSurge` and `maxUnavailable`; ReplicaSet controllers reconcile Pods independently.
+4. A rollback restores a previous Pod template as a new revision. A matching ReplicaSet may be reused.
+
+### Example
+With three replicas and 25% defaults, surge rounds up to one and unavailable rounds down to zero. In the `chefs` experiment, the new ReplicaSet scaled up before the old one scaled down.
+
+### Important distinctions
+- A stalled rollout is reported, not automatically rolled back.
+- `--cascade=orphan` removes the Deployment while leaving ReplicaSets; Pods still belong to ReplicaSets.
+- `AVAILABLE` does not establish successful application traffic without appropriate checks.
+
+**Sources:** [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), [ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/), [Garbage collection](https://kubernetes.io/docs/concepts/architecture/garbage-collection/).

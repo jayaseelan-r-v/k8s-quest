@@ -21,3 +21,16 @@
 5. Bare Pods and ReplicaSet-managed Pods have different replacement behavior.
 
 **Sources:** [Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/), [Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
+
+## Mission 3: Deployments and rollbacks
+
+1. Deployment owns ReplicaSets; ReplicaSet owns Pods.
+2. Scaling replicas does not change the Pod template or create a rollout revision.
+3. A Pod-template change triggers a rollout; matching historical ReplicaSets can be reused.
+4. With three replicas and 25% defaults, surge is 1 and unavailable is 0.
+5. Terminating Pods may make visible Pod object counts temporarily exceed the non-terminating surge bound.
+6. Failed rollout does not mean automatic rollback; inspect `ProgressDeadlineExceeded`.
+7. Rollback is a new revision; plain `undo` is not necessarily the last known-good release.
+8. Deployment controller overrides manual replica changes to owned ReplicaSets.
+9. Orphaning a Deployment leaves ReplicaSets and their Pods; ReplicaSets still replace deleted Pods.
+10. Readiness and application-level error rates require separate verification.

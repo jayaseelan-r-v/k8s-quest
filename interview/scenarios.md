@@ -35,3 +35,35 @@
 - **Verification:** Image pulls and container starts.
 
 **Sources:** [Debug Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/), [Debug cluster](https://kubernetes.io/docs/tasks/debug/debug-cluster/).
+
+## Mission 3: Deployments and rollbacks
+
+### Scenario 1. Invalid image stalls rollout
+- **Situation:** Three old replicas available; one new Pod cannot pull its image.
+- **Investigation:** Inspect Deployment conditions, ReplicaSets, new Pod Events and image reference.
+- **Root cause:** Reported lab: invalid tag caused `ImagePullBackOff`.
+- **Resolution:** Correct the tag or explicitly roll back to a verified revision.
+- **Verification:** Rollout completes, desired replicas are updated and application health is checked separately.
+
+### Scenario 2. Previous revision is not known good
+- **Situation:** Latest release is broken and plain `undo` may restore another unsuitable version.
+- **Investigation:** Inspect `kubectl rollout history` and revision templates.
+- **Root cause:** Recovery-target uncertainty, not a Kubernetes controller fault.
+- **Resolution:** Use `kubectl rollout undo deploy/chefs --to-revision=N` with a verified target.
+- **Verification:** Correct image/template, new revision, healthy Pods and traffic checks.
+
+### Scenario 3. Deployment deleted with orphaned ReplicaSets
+- **Situation:** Deployment missing, but ReplicaSets and Pods remain.
+- **Investigation:** Check ownerReferences, selectors, current replicas and original Git manifest.
+- **Root cause:** Reported lab used `--cascade=orphan`.
+- **Resolution:** Carefully restore the desired Deployment from source control; verify whether adoption occurs rather than assuming it.
+- **Verification:** Deployment ownership, replica counts and application traffic are correct.
+
+### Scenario 4. Rollout succeeds but HTTP 500 errors rise
+- **Situation:** New Pods start and become Ready while requests fail.
+- **Investigation:** Check release correlation, traffic metrics, logs and readiness configuration.
+- **Root cause:** Hypothetical, not reproduced in Mission 3; readiness may not test the failing path.
+- **Resolution:** Follow incident procedure, stop exposure and restore a known-good release when warranted.
+- **Verification:** Error rate recovers and the correct version serves requests.
+
+**Sources:** [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), [Garbage collection](https://kubernetes.io/docs/concepts/architecture/garbage-collection/).

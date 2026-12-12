@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chefs
+  labels:
+    app: chefs
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: chefs
+  template:
+    metadata:
+      labels:
+        app: chefs
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27

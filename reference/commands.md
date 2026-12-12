@@ -36,3 +36,22 @@ Replace placeholders with actual names. Check runtime → node containers → co
 | Enter container | `kubectl exec -it POD -- sh` | Container must be running. |
 
 **Source:** [kubectl reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/).
+
+## Mission 3: Deployments and rollbacks
+
+| Task | Command | Note |
+|---|---|---|
+| Apply manifest | `kubectl apply -f missions/03-deployments/chefs.yaml` | Run from repo root; check context first. |
+| Inspect resources | `kubectl get deploy,rs,pods -l app=chefs` | Comma-separated types, no spaces. |
+| Check ownership | `kubectl get rs -l app=chefs -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].name` | Also inspect Pod ownerReferences. |
+| Scale Deployment | `kubectl scale deploy/chefs --replicas=5` | No new revision from scaling alone. |
+| Update image | `kubectl set image deploy/chefs nginx=nginx:1.27-alpine` | Changes Pod template. |
+| Watch Pods | `kubectl get pods -l app=chefs -w` | Stop with Ctrl+C; watch one resource type. |
+| Rollout status | `kubectl rollout status deploy/chefs --timeout=60s` | Timeout does not trigger rollback. |
+| Rollout history | `kubectl rollout history deploy/chefs` | Use `--revision=N` for details. |
+| Explicit rollback | `kubectl rollout undo deploy/chefs --to-revision=N` | Choose a verified target revision. |
+| Inspect conditions | `kubectl describe deploy chefs` | Check Progressing and Events. |
+| Event reporters | `kubectl get events -o wide` | Events are aggregated and expire. |
+| Orphan children | `kubectl delete deploy chefs --cascade=orphan` | Destructive lab action; avoid without planning. |
+
+**Source:** [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/).

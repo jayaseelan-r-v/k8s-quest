@@ -1,6 +1,7 @@
 # Mission 03: Deployments and Rollbacks
 
-**Status:** Practiced, pending update in `progress.json`. **Environment:** local kind cluster `quest`, namespace `default`. The evidence below is reported from the Claude exercise review; raw terminal logs were not supplied here.
+**Status:** See [progress.json](../../progress.json) for the current mission status.
+**Environment:** local kind cluster `quest`, namespace `default`. The evidence below is reported from the Claude exercise review; raw terminal logs were not supplied here.
 
 ## Objective
 Explain Deployment ownership and reconciliation, scaling versus rollout, safe updates, failed releases, rollback and cascading versus orphan deletion.

@@ -53,5 +53,10 @@ Replace placeholders with actual names. Check runtime → node containers → co
 | Inspect conditions | `kubectl describe deploy chefs` | Check Progressing and Events. |
 | Event reporters | `kubectl get events -o wide` | Events are aggregated and expire. |
 | Orphan children | `kubectl delete deploy chefs --cascade=orphan` | Destructive lab action; avoid without planning. |
+| Default rollback | `kubectl rollout undo deploy/chefs` | Restores the previous available revision; inspect the target first. |
+| Inspect Pods and images | `kubectl get pods -l app=chefs -o wide` | Inspect Pod placement and status; use describe/YAML for image details. |
+| Inspect Pod failure | `kubectl describe pod POD_NAME` | Check container state and Events; replace POD_NAME. |
+| Normal Deployment deletion | `kubectl delete deploy chefs` | Destructive; dependent resources are normally garbage-collected. |
+| Delete ReplicaSet | `kubectl delete rs REPLICASET_NAME` | Destructive; verify the exact resource and ownership first. |
 
 **Source:** [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/).

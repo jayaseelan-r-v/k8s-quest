@@ -12,6 +12,24 @@ Explain Deployment ownership and reconciliation, scaling versus rollout, safe up
 4. A failed rollout can report `ProgressDeadlineExceeded`; Kubernetes does not automatically undo it.
 5. Rollback restores an earlier template as a new revision and can reuse a matching ReplicaSet.
 
+## Hands-on exercise guides
+
+Each exercise includes prerequisites, commands, expected behavior,
+reported observations, verification and cleanup.
+
+1. [Experiment 1: Deployment Ownership](exercises/01-ownership.md)
+2. [Experiment 2: Deployment Scaling](exercises/02-scaling.md)
+3. [Experiment 3: Rolling Update](exercises/03-rolling-update.md)
+4. [Experiment 4: Failed Rollout](exercises/04-failed-rollout.md)
+5. [Experiment 5: Default Rollback](exercises/05-default-rollback.md)
+6. [Experiment 6: Explicit Rollback and Controller Authority](exercises/06-explicit-rollback.md)
+7. [Experiment 7: Cascading and Orphan Deletion](exercises/07-deletion.md)
+
+**Visual reference:** [Mission 3 Mermaid Workflows](../../flows/mission-03-workflows.md)
+
+The exercise guides preserve reported observations; they do not
+represent newly executed laboratory tests.
+
 ## Hands-on practice
 
 ### Experiment 1: Ownership chain
